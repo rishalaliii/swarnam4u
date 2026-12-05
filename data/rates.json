@@ -1,36 +1,36 @@
 {
-  "updated": "2026-12-05T06:17:03+05:30",
+  "updated": "2026-12-05T13:59:42+05:30",
   "source": "AKGSMA Kerala",
   "source_url": "https://akgsma.com",
   "currency": "INR",
   "unit": "gram",
   "gold": {
     "22K · 916": {
-      "today": 11655,
-      "yesterday": 11910,
-      "yesterday_date": "2026-12-03",
-      "date": "2026-12-04",
+      "today": 12100,
+      "yesterday": 11655,
+      "yesterday_date": "2026-12-04",
+      "date": "2026-12-05",
       "source": "AKGSMA Kerala"
     },
     "18K · 750": {
-      "today": 9540,
-      "yesterday": 9745,
-      "yesterday_date": "2026-12-03",
-      "date": "2026-12-04",
+      "today": 9905,
+      "yesterday": 9540,
+      "yesterday_date": "2026-12-04",
+      "date": "2026-12-05",
       "source": "AKGSMA Kerala"
     },
     "24K · 999": {
-      "today": 12715,
-      "yesterday": 12993,
-      "yesterday_date": "2026-12-03",
-      "date": "2026-12-04",
+      "today": 13200,
+      "yesterday": 12715,
+      "yesterday_date": "2026-12-04",
+      "date": "2026-12-05",
       "source": "AKGSMA Kerala (calculated from 22K)"
     },
     "14K · 585": {
-      "today": 7443,
-      "yesterday": 7606,
-      "yesterday_date": "2026-12-03",
-      "date": "2026-12-04",
+      "today": 7728,
+      "yesterday": 7443,
+      "yesterday_date": "2026-12-04",
+      "date": "2026-12-05",
       "source": "AKGSMA Kerala (calculated from 22K)"
     }
   },
@@ -38,22 +38,22 @@
     "Silver · 999": {
       "today": 175.0,
       "yesterday": 175.0,
-      "yesterday_date": "2026-12-03",
-      "date": "2026-12-04",
+      "yesterday_date": "2026-12-04",
+      "date": "2026-12-05",
       "source": "AKGSMA Kerala"
     },
     "Silver · 925": {
       "today": 161.88,
       "yesterday": 161.88,
-      "yesterday_date": "2026-12-03",
-      "date": "2026-12-04",
+      "yesterday_date": "2026-12-04",
+      "date": "2026-12-05",
       "source": "AKGSMA Kerala (calculated from 999)"
     },
     "Silver · 800": {
       "today": 140.0,
       "yesterday": 140.0,
-      "yesterday_date": "2026-12-03",
-      "date": "2026-12-04",
+      "yesterday_date": "2026-12-04",
+      "date": "2026-12-05",
       "source": "AKGSMA Kerala (calculated from 999)"
     }
   },
@@ -291,7 +291,7 @@
       },
       {
         "date": "2026-12-05",
-        "rate": 11654.0
+        "rate": 12100.0
       }
     ],
     "silver": [
@@ -469,6 +469,10 @@
       },
       {
         "date": "2026-12-04",
+        "rate": 161.88
+      },
+      {
+        "date": "2026-12-05",
         "rate": 161.88
       }
     ],
@@ -884,7 +888,7 @@
         },
         {
           "date": "2026-12-05",
-          "rate": 11654.0
+          "rate": 12100.0
         }
       ]
     },
@@ -1112,7 +1116,7 @@
         },
         {
           "date": "2026-12-05",
-          "rate": 12714.0
+          "rate": 13200.0
         }
       ]
     },
@@ -1296,6 +1300,10 @@
         },
         {
           "date": "2026-12-04",
+          "rate": 175.0
+        },
+        {
+          "date": "2026-12-05",
           "rate": 175.0
         }
       ]
@@ -1481,6 +1489,10 @@
         {
           "date": "2026-12-04",
           "rate": 161.88
+        },
+        {
+          "date": "2026-12-05",
+          "rate": 161.88
         }
       ]
     }
@@ -1489,6 +1501,6 @@
     "gold_24k_per_gram": 11355.88,
     "usd_per_oz": 3795.149902,
     "usd_inr": 93.068061,
-    "updated_at": "2026-12-05T06:17:03+05:30"
+    "updated_at": "2026-12-05T13:59:42+05:30"
   }
 }
