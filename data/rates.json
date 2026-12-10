@@ -1,65 +1,65 @@
 {
-  "updated": "2026-12-10T04:27:33+05:30",
+  "updated": "2026-12-10T16:28:23+05:30",
   "source": "AKGSMA Kerala",
   "source_url": "https://akgsma.com",
   "currency": "INR",
   "unit": "gram",
   "gold": {
     "22K · 916": {
-      "today": 12010,
+      "today": 12025,
       "yesterday": 12010,
-      "yesterday_date": "2026-12-08",
-      "date": "2026-12-09",
+      "yesterday_date": "2026-12-09",
+      "date": "2026-12-10",
       "source": "AKGSMA Kerala"
     },
     "18K · 750": {
-      "today": 9825,
+      "today": 9835,
       "yesterday": 9825,
-      "yesterday_date": "2026-12-08",
-      "date": "2026-12-09",
+      "yesterday_date": "2026-12-09",
+      "date": "2026-12-10",
       "source": "AKGSMA Kerala"
     },
     "24K · 999": {
-      "today": 13102,
+      "today": 13118,
       "yesterday": 13102,
-      "yesterday_date": "2026-12-08",
-      "date": "2026-12-09",
+      "yesterday_date": "2026-12-09",
+      "date": "2026-12-10",
       "source": "AKGSMA Kerala (calculated from 22K)"
     },
     "14K · 585": {
-      "today": 7670,
+      "today": 7680,
       "yesterday": 7670,
-      "yesterday_date": "2026-12-08",
-      "date": "2026-12-09",
+      "yesterday_date": "2026-12-09",
+      "date": "2026-12-10",
       "source": "AKGSMA Kerala (calculated from 22K)"
     }
   },
   "silver": {
     "Silver · 999": {
-      "today": 170.0,
-      "yesterday": 175.0,
-      "yesterday_date": "2026-12-08",
-      "date": "2026-12-09",
+      "today": 175.0,
+      "yesterday": 170.0,
+      "yesterday_date": "2026-12-09",
+      "date": "2026-12-10",
       "source": "AKGSMA Kerala"
     },
     "Silver · 925": {
-      "today": 157.25,
-      "yesterday": 161.88,
-      "yesterday_date": "2026-12-08",
-      "date": "2026-12-09",
+      "today": 161.88,
+      "yesterday": 157.25,
+      "yesterday_date": "2026-12-09",
+      "date": "2026-12-10",
       "source": "AKGSMA Kerala (calculated from 999)"
     },
     "Silver · 800": {
-      "today": 136.0,
-      "yesterday": 140.0,
-      "yesterday_date": "2026-12-08",
-      "date": "2026-12-09",
+      "today": 140.0,
+      "yesterday": 136.0,
+      "yesterday_date": "2026-12-09",
+      "date": "2026-12-10",
       "source": "AKGSMA Kerala (calculated from 999)"
     }
   },
   "platinum": {
     "Platinum · 950": {
-      "today": 4010.0,
+      "today": 4031.0,
       "yesterday": 4010.0,
       "yesterday_date": "2026-12-09",
       "date": "2026-12-10",
@@ -308,6 +308,10 @@
       {
         "date": "2026-12-09",
         "rate": 12010.0
+      },
+      {
+        "date": "2026-12-10",
+        "rate": 12025.0
       }
     ],
     "silver": [
@@ -506,6 +510,10 @@
       {
         "date": "2026-12-09",
         "rate": 157.25
+      },
+      {
+        "date": "2026-12-10",
+        "rate": 161.88
       }
     ],
     "platinum": [
@@ -711,7 +719,7 @@
       },
       {
         "date": "2026-12-10",
-        "rate": 4010.0
+        "rate": 4031.0
       }
     ]
   },
@@ -957,6 +965,10 @@
         {
           "date": "2026-12-09",
           "rate": 12010.0
+        },
+        {
+          "date": "2026-12-10",
+          "rate": 12025.0
         }
       ]
     },
@@ -1201,6 +1213,10 @@
         {
           "date": "2026-12-09",
           "rate": 13102.0
+        },
+        {
+          "date": "2026-12-10",
+          "rate": 13118.0
         }
       ]
     },
@@ -1405,6 +1421,10 @@
         {
           "date": "2026-12-09",
           "rate": 170.0
+        },
+        {
+          "date": "2026-12-10",
+          "rate": 175.0
         }
       ]
     },
@@ -1609,6 +1629,10 @@
         {
           "date": "2026-12-09",
           "rate": 157.25
+        },
+        {
+          "date": "2026-12-10",
+          "rate": 161.88
         }
       ]
     }
