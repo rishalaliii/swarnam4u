@@ -1,65 +1,65 @@
 {
-  "updated": "2026-12-12T02:27:15+05:30",
+  "updated": "2026-12-12T16:25:02+05:30",
   "source": "AKGSMA Kerala",
   "source_url": "https://akgsma.com",
   "currency": "INR",
   "unit": "gram",
   "gold": {
     "22K · 916": {
-      "today": 11780,
-      "yesterday": 12025,
-      "yesterday_date": "2026-12-10",
-      "date": "2026-12-11",
+      "today": 11865,
+      "yesterday": 11780,
+      "yesterday_date": "2026-12-11",
+      "date": "2026-12-12",
       "source": "AKGSMA Kerala"
     },
     "18K · 750": {
-      "today": 9640,
-      "yesterday": 9835,
-      "yesterday_date": "2026-12-10",
-      "date": "2026-12-11",
+      "today": 9710,
+      "yesterday": 9640,
+      "yesterday_date": "2026-12-11",
+      "date": "2026-12-12",
       "source": "AKGSMA Kerala"
     },
     "24K · 999": {
-      "today": 12851,
-      "yesterday": 13118,
-      "yesterday_date": "2026-12-10",
-      "date": "2026-12-11",
+      "today": 12944,
+      "yesterday": 12851,
+      "yesterday_date": "2026-12-11",
+      "date": "2026-12-12",
       "source": "AKGSMA Kerala (calculated from 22K)"
     },
     "14K · 585": {
-      "today": 7523,
-      "yesterday": 7680,
-      "yesterday_date": "2026-12-10",
-      "date": "2026-12-11",
+      "today": 7578,
+      "yesterday": 7523,
+      "yesterday_date": "2026-12-11",
+      "date": "2026-12-12",
       "source": "AKGSMA Kerala (calculated from 22K)"
     }
   },
   "silver": {
     "Silver · 999": {
       "today": 170.0,
-      "yesterday": 175.0,
-      "yesterday_date": "2026-12-10",
-      "date": "2026-12-11",
+      "yesterday": 170.0,
+      "yesterday_date": "2026-12-11",
+      "date": "2026-12-12",
       "source": "AKGSMA Kerala"
     },
     "Silver · 925": {
       "today": 157.25,
-      "yesterday": 161.88,
-      "yesterday_date": "2026-12-10",
-      "date": "2026-12-11",
+      "yesterday": 157.25,
+      "yesterday_date": "2026-12-11",
+      "date": "2026-12-12",
       "source": "AKGSMA Kerala (calculated from 999)"
     },
     "Silver · 800": {
       "today": 136.0,
-      "yesterday": 140.0,
-      "yesterday_date": "2026-12-10",
-      "date": "2026-12-11",
+      "yesterday": 136.0,
+      "yesterday_date": "2026-12-11",
+      "date": "2026-12-12",
       "source": "AKGSMA Kerala (calculated from 999)"
     }
   },
   "platinum": {
     "Platinum · 950": {
-      "today": 3816.0,
+      "today": 3870.0,
       "yesterday": 3816.0,
       "yesterday_date": "2026-12-11",
       "date": "2026-12-12",
@@ -316,6 +316,10 @@
       {
         "date": "2026-12-11",
         "rate": 11780.0
+      },
+      {
+        "date": "2026-12-12",
+        "rate": 11860.0
       }
     ],
     "silver": [
@@ -521,6 +525,10 @@
       },
       {
         "date": "2026-12-11",
+        "rate": 157.25
+      },
+      {
+        "date": "2026-12-12",
         "rate": 157.25
       }
     ],
@@ -735,7 +743,7 @@
       },
       {
         "date": "2026-12-12",
-        "rate": 3816.0
+        "rate": 3870.0
       }
     ]
   },
@@ -989,6 +997,10 @@
         {
           "date": "2026-12-11",
           "rate": 11780.0
+        },
+        {
+          "date": "2026-12-12",
+          "rate": 11860.0
         }
       ]
     },
@@ -1241,6 +1253,10 @@
         {
           "date": "2026-12-11",
           "rate": 12851.0
+        },
+        {
+          "date": "2026-12-12",
+          "rate": 12938.0
         }
       ]
     },
@@ -1452,6 +1468,10 @@
         },
         {
           "date": "2026-12-11",
+          "rate": 170.0
+        },
+        {
+          "date": "2026-12-12",
           "rate": 170.0
         }
       ]
@@ -1665,14 +1685,18 @@
         {
           "date": "2026-12-11",
           "rate": 157.25
+        },
+        {
+          "date": "2026-12-12",
+          "rate": 157.25
         }
       ]
     }
   },
   "spot": {
-    "gold_24k_per_gram": 11107.79,
-    "usd_per_oz": 3721.360107,
-    "usd_inr": 92.839915,
-    "updated_at": "2026-12-12T02:27:15+05:30"
+    "gold_24k_per_gram": 11105.9,
+    "usd_per_oz": 3731.419922,
+    "usd_inr": 92.573938,
+    "updated_at": "2026-12-12T16:25:02+05:30"
   }
 }
