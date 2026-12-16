@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T15:14:38+05:30",
+  "updated": "2026-12-17T01:09:33+05:30",
   "source": "AKGSMA Kerala",
   "source_url": "https://akgsma.com",
   "currency": "INR",
@@ -10,28 +10,28 @@
       "yesterday": 11725,
       "yesterday_date": "2026-12-15",
       "date": "2026-12-16",
-      "source": "LiveGold Kerala (AKGSMA board rate)"
+      "source": "AKGSMA Kerala"
     },
     "18K · 750": {
       "today": 9585,
       "yesterday": 9595,
       "yesterday_date": "2026-12-15",
       "date": "2026-12-16",
-      "source": "LiveGold Kerala (AKGSMA board rate)"
+      "source": "AKGSMA Kerala"
     },
     "24K · 999": {
       "today": 12775,
       "yesterday": 12791,
       "yesterday_date": "2026-12-15",
       "date": "2026-12-16",
-      "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 22K)"
+      "source": "AKGSMA Kerala (calculated from 22K)"
     },
     "14K · 585": {
       "today": 7479,
       "yesterday": 7488,
       "yesterday_date": "2026-12-15",
       "date": "2026-12-16",
-      "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 22K)"
+      "source": "AKGSMA Kerala (calculated from 22K)"
     }
   },
   "silver": {
@@ -40,29 +40,29 @@
       "yesterday": 165.0,
       "yesterday_date": "2026-12-15",
       "date": "2026-12-16",
-      "source": "LiveGold Kerala (AKGSMA board rate)"
+      "source": "AKGSMA Kerala"
     },
     "Silver · 925": {
       "today": 152.62,
       "yesterday": 152.62,
       "yesterday_date": "2026-12-15",
       "date": "2026-12-16",
-      "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 999)"
+      "source": "AKGSMA Kerala (calculated from 999)"
     },
     "Silver · 800": {
       "today": 132.0,
       "yesterday": 132.0,
       "yesterday_date": "2026-12-15",
       "date": "2026-12-16",
-      "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 999)"
+      "source": "AKGSMA Kerala (calculated from 999)"
     }
   },
   "platinum": {
     "Platinum · 950": {
       "today": 3837.0,
-      "yesterday": 3840.0,
-      "yesterday_date": "2026-12-15",
-      "date": "2026-12-16",
+      "yesterday": 3837.0,
+      "yesterday_date": "2026-12-16",
+      "date": "2026-12-17",
       "source": "Goodreturns Kerala"
     }
   },
@@ -791,6 +791,10 @@
       },
       {
         "date": "2026-12-16",
+        "rate": 3837.0
+      },
+      {
+        "date": "2026-12-17",
         "rate": 3837.0
       }
     ]
@@ -1806,9 +1810,9 @@
     }
   },
   "spot": {
-    "gold_24k_per_gram": 10835.39,
-    "usd_per_oz": 3660.129883,
+    "gold_24k_per_gram": 10777.51,
+    "usd_per_oz": 3640.580078,
     "usd_inr": 92.078227,
-    "updated_at": "2026-12-16T15:14:38+05:30"
+    "updated_at": "2026-12-17T01:09:33+05:30"
   }
 }
