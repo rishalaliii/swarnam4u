@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T12:33:15+05:30",
+  "updated": "2026-12-17T19:37:57+05:30",
   "source": "AKGSMA Kerala",
   "source_url": "https://akgsma.com",
   "currency": "INR",
@@ -1834,9 +1834,9 @@
     }
   },
   "spot": {
-    "gold_24k_per_gram": 10910.64,
-    "usd_per_oz": 3680.139893,
+    "gold_24k_per_gram": 10882.03,
+    "usd_per_oz": 3670.48999,
     "usd_inr": 92.213571,
-    "updated_at": "2026-12-17T12:33:15+05:30"
+    "updated_at": "2026-12-17T19:37:57+05:30"
   }
 }
