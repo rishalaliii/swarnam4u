@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T23:58:33+05:30",
+  "updated": "2026-12-19T03:50:44+05:30",
   "source": "AKGSMA Kerala",
   "source_url": "https://akgsma.com",
   "currency": "INR",
@@ -60,9 +60,9 @@
   "platinum": {
     "Platinum · 950": {
       "today": 3883.0,
-      "yesterday": 3878.0,
-      "yesterday_date": "2026-12-17",
-      "date": "2026-12-18",
+      "yesterday": 3883.0,
+      "yesterday_date": "2026-12-18",
+      "date": "2026-12-19",
       "source": "Goodreturns Kerala"
     }
   },
@@ -815,6 +815,10 @@
       },
       {
         "date": "2026-12-18",
+        "rate": 3883.0
+      },
+      {
+        "date": "2026-12-19",
         "rate": 3883.0
       }
     ]
@@ -1862,9 +1866,9 @@
     }
   },
   "spot": {
-    "gold_24k_per_gram": 10871.99,
-    "usd_per_oz": 3660.080078,
+    "gold_24k_per_gram": 10865.07,
+    "usd_per_oz": 3657.75,
     "usd_inr": 92.390491,
-    "updated_at": "2026-12-18T23:58:33+05:30"
+    "updated_at": "2026-12-19T03:50:44+05:30"
   }
 }
