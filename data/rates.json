@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T18:10:42+05:30",
+  "updated": "2026-12-19T22:46:48+05:30",
   "source": "AKGSMA Kerala",
   "source_url": "https://akgsma.com",
   "currency": "INR",
@@ -10,28 +10,28 @@
       "yesterday": 11675,
       "yesterday_date": "2026-12-18",
       "date": "2026-12-19",
-      "source": "LiveGold Kerala (AKGSMA board rate)"
+      "source": "AKGSMA Kerala"
     },
     "18K · 750": {
       "today": 9565,
       "yesterday": 9560,
       "yesterday_date": "2026-12-18",
       "date": "2026-12-19",
-      "source": "LiveGold Kerala (AKGSMA board rate)"
+      "source": "AKGSMA Kerala"
     },
     "24K · 999": {
       "today": 12747,
       "yesterday": 12736,
       "yesterday_date": "2026-12-18",
       "date": "2026-12-19",
-      "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 22K)"
+      "source": "AKGSMA Kerala (calculated from 22K)"
     },
     "14K · 585": {
       "today": 7463,
       "yesterday": 7456,
       "yesterday_date": "2026-12-18",
       "date": "2026-12-19",
-      "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 22K)"
+      "source": "AKGSMA Kerala (calculated from 22K)"
     }
   },
   "silver": {
@@ -40,21 +40,21 @@
       "yesterday": 165.0,
       "yesterday_date": "2026-12-18",
       "date": "2026-12-19",
-      "source": "LiveGold Kerala (AKGSMA board rate)"
+      "source": "AKGSMA Kerala"
     },
     "Silver · 925": {
       "today": 152.62,
       "yesterday": 152.62,
       "yesterday_date": "2026-12-18",
       "date": "2026-12-19",
-      "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 999)"
+      "source": "AKGSMA Kerala (calculated from 999)"
     },
     "Silver · 800": {
       "today": 132.0,
       "yesterday": 132.0,
       "yesterday_date": "2026-12-18",
       "date": "2026-12-19",
-      "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 999)"
+      "source": "AKGSMA Kerala (calculated from 999)"
     }
   },
   "platinum": {
@@ -1893,6 +1893,6 @@
     "gold_24k_per_gram": 10874.5,
     "usd_per_oz": 3657.75,
     "usd_inr": 92.470696,
-    "updated_at": "2026-12-19T18:10:42+05:30"
+    "updated_at": "2026-12-19T22:46:48+05:30"
   }
 }
