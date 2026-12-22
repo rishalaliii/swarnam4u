@@ -9,6 +9,12 @@ on:
       - "data/*.json"
       - "tests/poster.test.js"
       - "tests/rate-loading.test.cjs"
+      - "tests/rate-reliability.test.cjs"
+      - "tests/worker.test.cjs"
+      - "tests/test_rate_reliability.py"
+      - "scripts/fetch_rates.py"
+      - "scripts/import_goodreturns.py"
+      - "requirements-rates.txt"
       - ".github/workflows/site-checks.yml"
   push:
     branches: [main]
@@ -19,11 +25,21 @@ on:
       - "data/*.json"
       - "tests/poster.test.js"
       - "tests/rate-loading.test.cjs"
+      - "tests/rate-reliability.test.cjs"
+      - "tests/worker.test.cjs"
+      - "tests/test_rate_reliability.py"
+      - "scripts/fetch_rates.py"
+      - "scripts/import_goodreturns.py"
+      - "requirements-rates.txt"
       - ".github/workflows/site-checks.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: site-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -37,6 +53,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-rates.txt
       - name: Check website JavaScript syntax
         run: |
           node --check assets/site.js
@@ -44,7 +62,11 @@ jobs:
           node --check assets/poster.js
           node --input-type=module --check < worker/rates-worker.js
       - name: Test progressive live rate loading
-        run: node tests/rate-loading.test.cjs
+        run: node --test tests/rate-loading.test.cjs tests/rate-reliability.test.cjs tests/worker.test.cjs
+      - name: Test server-side rate reliability
+        run: |
+          python -m pip install -r requirements-rates.txt
+          python -m unittest discover -s tests -p test_rate_reliability.py -v
       - name: Run poster logic regression tests
         run: node tests/poster.test.js
       - name: Validate repository JSON files
@@ -61,3 +83,4 @@ jobs:
                   json.load(handle)
           print(f"Validated {len(files)} JSON files.")
           PY
+

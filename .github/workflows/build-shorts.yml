@@ -43,6 +43,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-shorts.txt
       - name: Install FFmpeg and fonts
         timeout-minutes: 8
         run: |
@@ -57,7 +59,10 @@ jobs:
         timeout-minutes: 8
         run: |
           python -m pip install -r requirements-shorts.txt
-          python -m pip install --force-reinstall --no-binary=Pillow "Pillow>=10.4,<13"
+          # Use a cached wheel when it already supports shaping; build only if needed.
+          if ! python -c "from PIL import features; assert features.check_feature('raqm')"; then
+            python -m pip install --force-reinstall --no-binary=Pillow "Pillow>=10.4,<13"
+          fi
           python -c "from PIL import features; assert features.check_feature('raqm'), 'Pillow RAQM shaping is required for Malayalam'"
       - name: Refresh rates and validate live board (retry transient source failures)
         timeout-minutes: 5
@@ -164,13 +169,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-rates.txt
       - name: Install poster browser
         run: |
           python -m pip install --upgrade pip
           python -m pip install "playwright>=1.50,<2"
           python -m playwright install --with-deps chromium
       - name: Install rate-fetch dependencies
-        run: python -m pip install requests beautifulsoup4
+        run: python -m pip install -r requirements-rates.txt
       - name: Fetch and verify live rates for production poster
         timeout-minutes: 5
         run: |
@@ -203,3 +210,4 @@ jobs:
           path: output/instagram/
           if-no-files-found: warn
           retention-days: 14
+

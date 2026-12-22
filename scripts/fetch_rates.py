@@ -9,7 +9,8 @@ file is left untouched and the script exits non-zero so the failed run is visibl
 
 NOTE: the patterns below must be checked once against the live akgsma.com page.
 """
-import json, re, sys, datetime, pathlib, urllib.robotparser
+import json, re, sys, datetime, pathlib, urllib.robotparser, math
+from concurrent.futures import ThreadPoolExecutor
 import requests
 from bs4 import BeautifulSoup
 
@@ -67,6 +68,10 @@ BOARD_SOURCES = [("AKGSMA Kerala", "https://akgsma.com/", parse_akgsma, r"Today'
 
 
 def validate(d):
+    for key, lo, hi in (("g916", 3000, 60000), ("g750", 1000, 60000), ("s999", 20, 5000), ("s925", 10, 5000)):
+        value = d.get(key)
+        if value is not None and (not math.isfinite(value) or not lo < value < hi):
+            raise ValueError(key + " outside plausible range")
     g, g7, s = d.get("g916"), d.get("g750"), d.get("s999")
     if not g and not s:
         raise ValueError("no rates found")
@@ -103,7 +108,7 @@ HISTORY_LABEL = {"gold": "22K · 916", "silver": "Silver · 925", "platinum": "P
 def allowed_by_robots():
     """Respect robots.txt. A missing robots.txt means no restriction."""
     try:
-        r = requests.get(URL + "/robots.txt", timeout=15, headers={"User-Agent": UA})
+        r = requests.get(URL + "/robots.txt", timeout=5, headers={"User-Agent": UA})
     except requests.RequestException:
         # If permission cannot be checked, do not scrape the primary source; use the fallbacks.
         return False
@@ -183,9 +188,9 @@ BROWSER_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Ge
 def get_text(url, must=None):
     """Direct fetch first; many sites block data-centre IPs, so retry as a browser, then via the r.jina.ai text mirror."""
     last = None
-    for attempt in (lambda: requests.get(url, timeout=30, headers={"User-Agent": UA}),
-                    lambda: requests.get(url, timeout=30, headers={"User-Agent": BROWSER_UA, "Accept-Language": "en-IN,en;q=0.9"}),
-                    lambda: requests.get("https://r.jina.ai/" + url, timeout=45, headers={"User-Agent": BROWSER_UA})):
+    for attempt in (lambda: requests.get(url, timeout=(4, 8), headers={"User-Agent": UA}),
+                    lambda: requests.get(url, timeout=(4, 8), headers={"User-Agent": BROWSER_UA, "Accept-Language": "en-IN,en;q=0.9"}),
+                    lambda: requests.get("https://r.jina.ai/" + url, timeout=(4, 12), headers={"User-Agent": BROWSER_UA})):
         try:
             r = attempt(); r.raise_for_status()
             soup = BeautifulSoup(r.text, "html.parser")
@@ -203,8 +208,17 @@ def get_text(url, must=None):
 def spot_reference():
     """International spot gold in INR/gram. Reference only: excludes Indian duty/premium, so it is never mixed into board rates."""
     try:
-        usd_oz = float(requests.get(SPOT_GOLD, timeout=20, headers={"User-Agent": UA}).json()["price"])
-        inr = float(requests.get(SPOT_FX, timeout=20, headers={"User-Agent": UA}).json()["rates"]["INR"])
+        def get_json(url):
+            response = requests.get(url, timeout=(4, 10), headers={"User-Agent": UA})
+            response.raise_for_status()
+            return response.json()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            gold_future = pool.submit(get_json, SPOT_GOLD)
+            fx_future = pool.submit(get_json, SPOT_FX)
+            usd_oz = float(gold_future.result()["price"])
+            inr = float(fx_future.result()["rates"]["INR"])
+        if not (0 < usd_oz < 100000 and 0 < inr < 1000):
+            raise ValueError("invalid spot price or exchange rate")
         return {"gold_24k_per_gram": round(usd_oz / OZ * inr, 2), "usd_per_oz": usd_oz, "usd_inr": inr}
     except Exception as e:
         print("  spot reference unavailable:", e)
@@ -212,24 +226,28 @@ def spot_reference():
 
 
 def board_rates(got_log):
-    """Try each board source in order; use the freshest-dated valid result (AKGSMA wins ties), as Asian does."""
-    res = []
-    akgsma_allowed = allowed_by_robots()
-    if not akgsma_allowed:
-        got_log.append("AKGSMA skipped because robots.txt disallows this user-agent")
-    for name, url, parser, must in BOARD_SOURCES:
-        if name == "AKGSMA Kerala" and not akgsma_allowed:
-            continue
+    """Fetch independent boards concurrently; preserve source priority on equal dates."""
+    today = datetime.datetime.now(IST).date().isoformat()
+    def fetch_board(source):
+        name, url, parser, must = source
+        if name == "AKGSMA Kerala" and not allowed_by_robots():
+            return None, "AKGSMA skipped: robots permission unavailable or denied"
         try:
-            d = validate(parser(get_text(url, must))); d["name"] = name; res.append(d); got_log.append("%s ok (%s)" % (name, d["date"]))
+            d = validate(parser(get_text(url, must)))
+            if d["date"] > today:
+                raise ValueError("board date is in the future")
+            d["name"] = name
+            return d, "%s ok (%s)" % (name, d["date"])
         except Exception as e:
-            got_log.append("%s failed: %s" % (name, e))
-    if not res:
-        return None, None
-    top = max(d["date"] for d in res)
-    gold = next(d for d in res if d["date"] == top and d.get("g916")) if any(d["date"] == top and d.get("g916") for d in res) else None
-    sil = next((d for d in res if d["date"] == top and d.get("s999")), None) or next((d for d in res if d.get("s999")), None)
-    return gold, sil
+            return None, "%s failed: %s" % (name, e)
+    with ThreadPoolExecutor(max_workers=len(BOARD_SOURCES)) as pool:
+        results = list(pool.map(fetch_board, BOARD_SOURCES))
+    got_log.extend(message for _, message in results)
+    res = [d for d, _ in results if d]
+    def latest(key):
+        candidates = [d for d in res if d.get(key)]
+        return max(candidates, key=lambda d: d["date"], default=None)
+    return latest("g916"), latest("s999")
 
 
 def main():
@@ -274,14 +292,22 @@ def main():
         got[("silver", "Silver · 800")] = (round(s9 * .8, 2), src + " (calculated from 999)", dt)
 
     # fallbacks fill only what is still missing (platinum, or silver if every board source failed)
-    for name, url, pats in FALLBACKS:
-        if all((g, l) in got for l, (g, _, _) in pats.items()):
-            continue
+    pending = [(name, url, pats) for name, url, pats in FALLBACKS
+               if not all((g, l) in got for l, (g, _, _) in pats.items())]
+    def fetch_fallback(source):
+        name, url, pats = source
         try:
             text = get_text(url, r"₹|Rs\.?")
             if not page_has_current_date(text, today):
-                print("%s failed: fallback page does not show today's date %s; retaining saved values" % (name, today))
-                continue
+                raise ValueError("fallback page does not show today's date " + today)
+            return source, text
+        except Exception as e:
+            print(name, "failed:", e)
+            return source, None
+    with ThreadPoolExecutor(max_workers=max(1, len(pending))) as pool:
+        fallbacks = list(pool.map(fetch_fallback, pending))
+    for (name, url, pats), text in fallbacks:
+        if text is not None:
             for label, (grp, rx, (lo, hi)) in pats.items():
                 if (grp, label) in got:
                     continue
@@ -289,13 +315,14 @@ def main():
                 if val is not None and ok_jump(grp, label, val):
                     got[(grp, label)] = (val, name, today)
             print(name, "ok")
-        except Exception as e:
-            print(name, "failed:", e)
     if not got:
         print("No rates parsed from any source; keeping existing data"); sys.exit(1)
 
     for (grp, label), (val, source, rdate) in got.items():
         old = data[grp].get(label)
+        if old and old.get("date", "") > rdate:
+            print("  retaining newer saved rate for", label)
+            continue
         if not old:
             yesterday = None
             yesterday_date = None
@@ -361,3 +388,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
