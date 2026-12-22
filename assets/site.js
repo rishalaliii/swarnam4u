@@ -58,8 +58,8 @@ S.picker=function(root,cb){
 
 S.renderStamp=function(){
   var el=$("stamp");if(!el)return;var box=el.parentNode;
-  if(S.busy&&!S.liveAt){box.dataset.s=S.hasRates()?"stale":"none";el.textContent=S.hasRates()?"Showing last known rates · checking AKGSMA and Kerala sources for the latest…":"Fetching latest rates from AKGSMA and Kerala sources…"}
-  else if(S.hasRates()&&S.liveFail&&!S.liveAt){box.dataset.s="stale";el.textContent="Live sources unreachable · showing last known rates from "+S.fmtStamp(S.data.updated)+" · tap Refresh"}
+  if(S.busy&&!(S.checked&&S.checked[S.metal])){box.dataset.s=S.hasRates()?"stale":"none";el.textContent=S.hasRates()?"Showing last known rates · checking AKGSMA and Kerala sources for the latest…":"Fetching latest rates from AKGSMA and Kerala sources…"}
+  else if(S.hasRates()&&S.liveFail){box.dataset.s="stale";el.textContent="Live sources unreachable · showing last known rates from "+S.fmtStamp(S.data.updated)+" · tap Refresh"}
   else if(S.hasRates()){
     var st=S.isStale();box.dataset.s=st?"stale":"ok";
     var base=S.data.live?"Live rates checked "+new Date(S.data.live).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",second:"2-digit"}):(st?"Last verified ":"Updated ")+S.fmtStamp(S.data.updated)+" · "+(S.data.source||"AKGSMA Kerala")+(st?" · may be out of date":"");
@@ -113,7 +113,7 @@ S.diag={};
 function viaRoutes(url,valid){
   var ctl=new AbortController(),errs=[],t0=Date.now();
   return anyOf(ROUTES.map(function(r,i){
-    return timeout(5000,fetch(r(url),{cache:"no-store",signal:ctl.signal})).then(function(x){if(!x.ok)throw new Error("HTTP "+x.status);return x.text()})
+    return timeout(5000,fetch(r(url),{cache:"no-store",signal:ctl.signal}).then(function(x){if(!x.ok)throw new Error("HTTP "+x.status);return x.text()}))
       .then(function(h){var t=new DOMParser().parseFromString(h,"text/html");var x=t.body?t.body.textContent.replace(/\s+/g," "):"";
         if(x.length<150)throw new Error("empty");
         if(valid&&!valid(x))throw new Error("not the rate page");     /* an error/captcha page from a relay must never win the race */
@@ -143,7 +143,8 @@ var okLiveGold=function(x){
 function pageHasCurrentDate(text){
   var prefix=String(text||"").slice(0,4000),today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
   var months={January:"01",February:"02",March:"03",April:"04",May:"05",June:"06",July:"07",August:"08",September:"09",October:"10",November:"11",December:"12"};
-  function mn(m){m=String(m||"");var cap=m.charAt(0).toUpperCase()+m.slice(1).toLowerCase();return months[cap]||months[cap.slice(0,3)];}
+  Object.keys(months).forEach(function(k){months[k.slice(0,3)]=months[k]});
+  function mn(m){m=String(m||"");var cap=m.charAt(0).toUpperCase()+m.slice(1).toLowerCase();return months[cap];}
   function same(y,m,d){var mm=mn(m);return !!mm&&(y+"-"+mm+"-"+String(Number(d)).padStart(2,"0")===today);}
   var re=/\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Z][a-z]+)\s*,?\s+(\d{4})\b/gi,m;
   while((m=re.exec(prefix)))if(same(m[3],m[2],m[1]))return true;
@@ -169,14 +170,13 @@ function apply(text,only,src){
   (ak?AKPAT:PAT).forEach(function(p){
     if(only&&p[0]!==only)return;
     var o=S.data[p[0]][p[1]];
-    if(!ak&&o&&o.date===today&&/live/.test(o.source||""))return;      /* never let a backup overwrite a live value */
     var v;
     if(ak){var m=p[2].exec(text);v=m?parseFloat(m[1].replace(/,/g,"")):null;if(v!=null&&(isNaN(v)||v<p[3]||v>p[4]))v=null}
     else v=pick(text,p[2],p[3],p[4]);
     if(v==null)return;
     if(o&&o.today&&Math.abs(v-o.today)/o.today>MAXJ)return;
     var y=!o?null:(o.date===today?o.yesterday:o.today);
-    var e={today:v,yesterday:y,date:today,source:src};S.data[p[0]][p[1]]=e;S.ov[p[0]+"|"+p[1]]=e;n++;
+    var e={today:v,yesterday:y,date:today,source:src};S.data[p[0]][p[1]]=e;S.ov[p[0]+"|"+p[1]]=e;S.checked[p[0]]=true;n++;
   });return n;
 }
 function derive(){
@@ -210,16 +210,17 @@ function publishLive(n){
 S.live=function(ready){
   ready=ready||Promise.resolve();
   function ensure(){if(!S.data)S.data={source:"AKGSMA Kerala",currency:"INR",unit:"gram",updated:null,gold:{},silver:{},platinum:{},history:{gold:[],silver:[],platinum:[]}}}
+  ensure();S.checked={};
   var today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
-  function fresh(m){var r=S.data[m]||{};return Object.keys(r).some(function(k){return r[k].date===today&&/live/.test(r[k].source||"")})}
+  function fresh(m){return !!S.checked[m]}
   /* fastest and most reliable: our own Worker fetches and parses server-side (see worker/README.md) */
-  var api=!WORKER?Promise.resolve(0):timeout(6000,fetch(WORKER+"/?api=rates",{cache:"no-store"})).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
+  var api=!WORKER?Promise.resolve(0):timeout(6000,fetch(WORKER+"/?api=rates",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})).then(function(j){
     return ready.then(function(){ensure();var n=0;
       [["gold","g"],["silver","s"]].forEach(function(g){if(j.date!==today)throw new Error("rate API board date does not match today in Kerala");var o=j[g[0]]||{};Object.keys(o).forEach(function(k){var v=+o[k];if(!v)return;
         var old=S.data[g[0]][k],y=!old?null:(old.date===today?old.yesterday:old.today);
         var e={today:v,yesterday:y,date:today,source:(j.source||"AKGSMA Kerala")+(/\*$/.test(k)?"":"")+" (live)"};
         if(j.calc&&j.calc.indexOf(k)>=0)e.source=(j.source||"AKGSMA Kerala")+" (calculated from 22K) (live)";
-        S.data[g[0]][k]=e;S.ov[g[0]+"|"+k]=e;n++})});return publishLive(n)})}).catch(function(){return 0});
+        S.data[g[0]][k]=e;S.ov[g[0]+"|"+k]=e;S.checked[g[0]]=true;n++})});return publishLive(n)})}).catch(function(){return 0});
   var main=viaRoutes(AK,okAK).then(function(t){return ready.then(function(){ensure();return publishLive(apply(t,null,"AKGSMA Kerala (live)"))})}).catch(function(){return 0});
   pruneBackup();
   var backs=Object.keys(BACKUP).map(function(m){
@@ -236,7 +237,7 @@ S.live=function(ready){
   return Promise.all([api,main].concat(backs)).then(function(a){
     var n=a.reduce(function(x,y){return x+y},0);
     /* purities the board does not publish are calculated from its 22K rate, exactly like Asian Jewellery does */
-    n+=derive();
+    if(n)n+=derive();
     S.liveFail=!n;
     if(n){S.liveAt=new Date().toISOString();S.data.live=S.liveAt;S.data.updated=S.liveAt}   /* "last updated" = the moment fresh rates were really fetched */
     return n;
@@ -246,8 +247,8 @@ S.renderDiag=function(){var e=$("diag");if(!e)return;e.textContent=Object.keys(S
 S.busy=false;
 function save(){if(!S.hasRates())return;try{localStorage.setItem("s4u-cache",JSON.stringify(S.data))}catch(e){}}
 S.load=function(){
-  return timeout(6000,fetch(DATA_URL+"?t="+Date.now(),{cache:"no-store"}))
-    .then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})
+  return timeout(6000,fetch(DATA_URL+"?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}))
     .then(function(t){S.error=false;if(t===raw)return false;
       var nd=JSON.parse(t),live=S.data&&S.data.live;raw=t;
       ["gold","silver","platinum"].forEach(function(g){var old=(S.data&&S.data[g])||{};nd[g]=nd[g]||{};
@@ -264,7 +265,7 @@ S.load=function(){
 S.refresh=function(force){
   var gap=force?0:LIVE_MS;
   if(S.busy||(S.lastLive&&Date.now()-S.lastLive<gap))return Promise.resolve();
-  S.busy=true;S.renderStamp();
+  S.busy=true;S.checked={};S.renderStamp();
   var fileP=S.load();                                       /* file and live run in parallel */
   var liveP=S.live().then(function(n){if(n){save();S.subs.forEach(function(f){f()})}return n});
   return Promise.all([fileP,liveP]).then(function(){S.lastLive=Date.now();S.busy=false;S.renderStamp();S.renderDiag()},function(){S.liveFail=true;S.lastLive=Date.now();S.busy=false;S.renderStamp();S.renderDiag();return 0});
@@ -304,3 +305,4 @@ S.start=function(cb){S.subs.push(cb);
 
 document.addEventListener("DOMContentLoaded",function(){var y=$("yr");if(y)y.textContent=new Date().getFullYear()});
 })();
+

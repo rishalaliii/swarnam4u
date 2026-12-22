@@ -6,7 +6,8 @@ Run it every update (see .github/workflows/update.yml) and the history keeps gro
 Usage: python scripts/import_goodreturns.py
 """
 import json, re, sys
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
 
@@ -22,20 +23,28 @@ def parse(text):
 
 def merge(data, rows):
     ser = data["series"]
+    today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date().isoformat()
     for iso, k24, k22 in rows:
+        if iso > today or not (1000 < k22 < 100000 and 1000 < k24 < 100000):
+            continue
         for sid, rate in (("gold22", k22), ("gold24", k24)):
             h = {r["date"]: r["rate"] for r in ser[sid]["history"]}
-            h[iso] = rate
-            ser[sid]["history"] = [{"date": k, "rate": h[k]} for k in sorted(h)]
+            h.setdefault(iso, rate)  # Imported history fills gaps; observed board rates win.
+            ser[sid]["history"] = [{"date": k, "rate": h[k]} for k in sorted(h)[-3000:]]
     data["history"]["gold"] = ser["gold22"]["history"]
 
 if __name__ == "__main__":
-    html = requests.get(URL, timeout=30, headers={"User-Agent": "Mozilla/5.0"}).text
+    response = requests.get(URL, timeout=(4, 12), headers={"User-Agent": "Mozilla/5.0"})
+    response.raise_for_status()
+    html = response.text
     rows = parse(BeautifulSoup(html, "html.parser").get_text(" "))
     if len(rows) < 5:
         sys.exit("GoodReturns table not found - page layout may have changed")
-    p = "data/rates.json"
-    data = json.load(open(p, encoding="utf-8"))
+    p = Path(__file__).resolve().parents[1] / "data" / "rates.json"
+    data = json.loads(p.read_text(encoding="utf-8"))
     merge(data, rows)
-    json.dump(data, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(p)
     print("merged", len(rows), "days")
+

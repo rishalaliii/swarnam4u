@@ -23,6 +23,11 @@ Fetching runs **server-side**, never relying on the visitor's browser:
 ## Fastest fetch (optional)
 Deploy `worker/rates-worker.js` (adds a `?api=rates` JSON endpoint that parses AKGSMA server-side) to Cloudflare Workers and set `WORKER` in `assets/site.js` (see `worker/README.md`).
 
+## Rate reliability checks
+Browser refreshes publish verified quotes progressively, recheck backup prices on every refresh, and time out slow response bodies. Independent server-side sources run concurrently, with source priority retained when board dates match. Future-dated boards and invalid secondary quotes are rejected; older boards cannot replace newer saved entries. Imported history fills gaps without overwriting recorded board prices.
+
+Run `node --test tests/rate-loading.test.cjs tests/rate-reliability.test.cjs tests/worker.test.cjs` and `python -m unittest discover -s tests -p test_rate_reliability.py -v` after installing `requirements-rates.txt`. These checks also run in website CI. Source outages, GitHub scheduling delays, and hosting failures remain external dependencies; saved quotes retain their dates when live checks fail.
+
 ## One-time setup
 1. Confirm the separate host serving `https://swarnam4u.onrender.com` deploys the `main` branch and publishes the site files from the repository root.
 2. Repo > Settings > Actions > General > Workflow permissions: **Read and write**.
@@ -81,3 +86,4 @@ re-run to resume. After it finishes, the **5 Years** button fills in. Until then
 Toggle "Show upcoming rate (forecast)" and pick Next 1 Week / 1 Month / 3 Months. The dashed line is a damped trend fitted to
 the last ~120 recorded days; the shaded band is the 90% likely range from normal day-to-day movement. It needs at least 10
 recorded days, is labelled as an estimate everywhere, and is never written to `data/rates.json`.
+

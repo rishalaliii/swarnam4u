@@ -36,6 +36,9 @@ export function validate(d) {
   if (g && !(g > 3000 && g < 60000)) throw new Error("22K outside plausible range");
   if (g && g7 && Math.abs(g7 / (g * 750 / 916) - 1) > 0.04) throw new Error("18K/22K ratio implausible");
   if (s && !(s > 20 && s < 5000)) throw new Error("silver outside plausible range");
+  for (const [key, lo, hi] of [["g916", 3000, 60000], ["g750", 1000, 60000], ["s999", 20, 5000], ["s925", 10, 5000]]) {
+    if (d[key] != null && (!Number.isFinite(d[key]) || d[key] <= lo || d[key] >= hi)) throw new Error(key + " outside plausible range");
+  }
   return d;
 }
 const SOURCES = [["AKGSMA Kerala", "https://akgsma.com/", parseAkgsma], ["LiveGold Kerala (AKGSMA board rate)", "https://www.livegoldkerala.com/kozhikode", parseLivegold]];
@@ -65,7 +68,7 @@ export function build(results) {
 async function getRates(fetchFn = fetch) {
   const settled = await Promise.all(SOURCES.map(async ([name, url, parser]) => {
     try {
-      const r = await fetchFn(url, { headers: { "User-Agent": UA, "Accept-Language": "en-IN,en;q=0.9" }, cf: { cacheTtl: 60, cacheEverything: true } });
+      const r = await fetchFn(url, { signal: AbortSignal.timeout(5000), headers: { "User-Agent": UA, "Accept-Language": "en-IN,en;q=0.9" }, cf: { cacheTtl: 30, cacheEverything: true } });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const d = validate(parser(text(await r.text()))); d.name = name; return d;
     } catch (e) { return null; }
@@ -84,8 +87,13 @@ export default {
     let u;
     try { u = new URL(q.get("url")); } catch { return new Response("bad url", { status: 400, headers: CORS }); }
     if (u.protocol !== "https:" || !ALLOW.includes(u.hostname)) return new Response("host not allowed", { status: 403, headers: CORS });
-    const r = await fetch(u.toString(), { headers: { "User-Agent": UA, "Accept-Language": "en-IN,en;q=0.9" }, cf: { cacheTtl: 30, cacheEverything: true } });
-    return new Response(await r.text(), { status: r.status, headers: { ...CORS, "Content-Type": "text/html; charset=utf-8" } });
+    try {
+      const r = await fetch(u.toString(), { signal: AbortSignal.timeout(5000), headers: { "User-Agent": UA, "Accept-Language": "en-IN,en;q=0.9" }, cf: { cacheTtl: 30, cacheEverything: true } });
+      return new Response(await r.text(), { status: r.status, headers: { ...CORS, "Content-Type": "text/html; charset=utf-8" } });
+    } catch {
+      return new Response("upstream unavailable", { status: 502, headers: CORS });
+    }
   },
 };
 export { getRates };
+
