@@ -83,6 +83,10 @@ rate once per day (about 1,800 requests, 30-60 min), stores only prices actually
 re-run to resume. After it finishes, the **5 Years** button fills in. Until then the page says how far back the records go.
 `fetch_rates.py` keeps up to 3,000 days per series, so history keeps growing every day.
 
+Backfill now visits the public source page to initialize its session, sends normal same-origin date-picker headers, and verifies each returned date before storing prices. An access-denied/rate-limited response stops promptly and saves completed progress; it is never counted as an empty day. Use **Backfill history → mode: check** for a two-date source test without writes, or **mode: backfill** for resumable batches (250 missing days by default). Pushes that change the backfill code automatically run the source check. Existing prices are retained, and future end dates are clamped to today in IST. Persistent provider restrictions still require the provider to restore access or an authorized historical CSV; the workflow does not bypass them.
+
+Both poster pages display small WebP previews first and fetch original PNG artwork on regenerate, download, or share. The production Instagram renderer also selects original artwork before export. The date rotation and exported dimensions remain unchanged.
+
 ## Upcoming-rate forecast on the trend graph
 Toggle "Show upcoming rate (forecast)" and pick Next 1 Week / 1 Month / 3 Months. The dashed line is a damped trend fitted to
 the last ~120 recorded days; the shaded band is the 90% likely range from normal day-to-day movement. It needs at least 10

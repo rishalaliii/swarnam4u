@@ -2,7 +2,7 @@
    Rates come from data/rates.json / site.js; templates from data/poster-templates.json. Output keeps the design's own pixel size. */
 (function(){
 "use strict";
-var C=PosterCore,S=Swarnam,$=S.$,PHONE="9895232441",cfg={},tpl=null,poster=null,busy=false,cache={};
+var C=PosterCore,S=Swarnam,$=S.$,PHONE="9895232441",cfg={},tpl=null,poster=null,busy=false,cache={},renderVersion=0,pendingRender=null,fullQuality=false;
 var SANS='Jost,"Segoe UI",Arial,sans-serif';
 function lg(c,x0,y0,x1,y1,st){var g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(function(s,i){g.addColorStop(i/(st.length-1),s)});return g}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -45,26 +45,33 @@ function draw(c,W,H,img,t,L,p,now){
   sp(c,(p.stale?"LAST UPDATED ":"RATES UPDATED ")+C.dateLabel(p.updated)+", "+C.timeLabel(p.updated),W/2,H*L.noteY,3*u,"center")}
 function status(t,k){var e=$("pStatus");e.textContent=t;e.dataset.k=k||""}
 function loadImg(src){return cache[src]||(cache[src]=new Promise(function(res,rej){var tries=0;
-  function go(){var i=new Image(),t=setTimeout(function(){i.onload=i.onerror=null;fail()},25000);
-    i.onload=function(){clearTimeout(t);res(i)};i.onerror=function(){clearTimeout(t);fail()};i.decoding="async";i.src=src+(tries?"?r="+tries:"")}
-  function fail(){if(++tries<3)setTimeout(go,600);else{delete cache[src];rej(new Error("Could not load the poster image. Check your connection and tap Preview / Regenerate Poster."))}}
+  function go(){var i=new Image(),t=setTimeout(function(){i.onload=i.onerror=null;fail()},8000);
+    i.onload=function(){clearTimeout(t);res(i)};i.onerror=function(){clearTimeout(t);fail()};i.decoding="async";i.fetchPriority="high";i.src=src+(tries?"?r="+tries:"")}
+  function fail(){if(++tries<2)setTimeout(go,600);else{delete cache[src];rej(new Error("Could not load the poster image. Check your connection and tap Preview / Regenerate Poster."))}}
   go()}))}
 function fonts(){var f=document.fonts;if(!f||!f.load)return Promise.resolve();
   var all=Promise.all(["700 40px Jost","500 40px Jost","800 40px Jost"].map(function(x){return f.load(x).catch(function(){})}));
   return Promise.race([all,new Promise(function(r){setTimeout(r,1500)})])}   /* never wait more than 1.5 s for web fonts: fallback font is used */
 function todayIndex(now){var n=cfg.tpl.templates.length,i=C.pickIndex(now,cfg.tpl.anchorDate,n),q=/[?&]design=(\d+)/.exec(location.search);if(q&&+q[1]>=1&&+q[1]<=n)i=+q[1]-1;return i}   /* ?design=N previews a specific design */
-function render(){
+function render(full){
+  fullQuality=fullQuality||full===true;var version=++renderVersion;
   var p=C.build(S.data,cfg.poster||{}),cv=$("poster"),btns=document.querySelectorAll("[data-needs]");poster=p;
   btns.forEach(function(b){b.disabled=!p.ok});
+  if(!cfg.ready){btns.forEach(function(b){b.disabled=true});status("Loading poster design…","");return Promise.resolve(false)}
   if(!p.ok){cv.hidden=true;status(p.error,"err");return Promise.resolve(false)}
   if(!cfg.tpl){status("Poster designs could not be loaded. Check data/poster-templates.json.","err");return Promise.resolve(false)}
   var now=p.updated;tpl=cfg.tpl.templates[todayIndex(new Date())];
-  return Promise.all([fonts(),loadImg(tpl.image)]).then(function(a){var img=a[1];cv.hidden=false;if(cv.width!==img.naturalWidth)cv.width=img.naturalWidth;if(cv.height!==img.naturalHeight)cv.height=img.naturalHeight;
+  var imagePath=fullQuality?tpl.image:(tpl.preview||tpl.image);
+  var job=Promise.all([fullQuality?fontReady:Promise.resolve(),loadImg(imagePath)]).then(function(a){
+    if(version!==renderVersion)return pendingRender;
+    var img=a[1];cv.hidden=false;if(cv.width!==img.naturalWidth)cv.width=img.naturalWidth;if(cv.height!==img.naturalHeight)cv.height=img.naturalHeight;
+    cv.dataset.quality=fullQuality?"full":"preview";
     draw(cv.getContext("2d"),cv.width,cv.height,img,tpl,cfg.tpl.layout,p,now);
     status(p.stale?"Rates are older than 24 hours – shown with their real update time. Tap Refresh Rates to retry.":"Poster updated automatically · rates from "+p.source+" · "+C.dateLabel(p.updated)+", "+C.timeLabel(p.updated),p.stale?"warn":"ok");
     return true},
-    function(e){status(e.message,"err");return false})}
-function blob(){return render().then(function(ok){if(!ok)throw new Error("poster not ready");return new Promise(function(res,rej){$("poster").toBlob(function(b){b?res(b):rej(new Error("export failed"))},"image/png")})})}
+    function(e){if(version===renderVersion)status(e.message,"err");return false});
+  pendingRender=job;return job}
+function blob(){return render(true).then(function(ok){if(!ok)throw new Error("poster not ready");return new Promise(function(res,rej){$("poster").toBlob(function(b){b?res(b):rej(new Error("export failed"))},"image/png")})})}
 function fname(){return "swarnam4u-rates-"+C.dateLabel(poster&&poster.updated?poster.updated:new Date()).replace(/ /g,"-").toLowerCase()+".png"}
 function download(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
 function guard(fn){return function(){if(busy)return;busy=true;fn().catch(function(e){status("Could not create the poster: "+e.message,"err")}).then(function(){busy=false})}}
@@ -87,14 +94,16 @@ function share(){
   })
 }
 function copy(){var t=C.summary(poster,"Asian Jewellery");return (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){status("Rate summary copied.","ok")},function(){status("Copy is not available here – long-press the text instead.","warn")})}
-function j(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
+function j(u){var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort()},5000);return fetch(u,{cache:"no-cache",signal:ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null}).finally(function(){clearTimeout(timer)})}
+var fontReady=fonts();fontReady.then(function(){if(cfg.ready&&!busy)render()});
 /* start immediately: templates + today's poster image download while rates are still being fetched */
-var early=j("data/poster-templates.json").then(function(t){if(t&&t.templates){cfg.tpl=t;loadImg(t.templates[todayIndex(new Date())].image).catch(function(){})}return t});
+var early=j("data/poster-templates.json").then(function(t){if(t&&t.templates){cfg.tpl=t;loadImg(t.templates[todayIndex(new Date())].preview||t.templates[todayIndex(new Date())].image).catch(function(){})}return t});
 document.addEventListener("DOMContentLoaded",function(){
-  $("bGen").onclick=guard(function(){return render().then(function(ok){if(ok)status("Poster regenerated.","ok")})});
+  $("bGen").onclick=guard(function(){return render(true).then(function(ok){if(ok)status("Poster regenerated.","ok")})});
   $("bDown").onclick=guard(function(){return blob().then(function(b){download(b);status("Poster PNG downloaded.","ok")})});
   $("bShare").onclick=guard(share);$("bCopy").onclick=function(){if(poster&&poster.ok)copy()};
   $("bRef").onclick=function(){status("Refreshing rates…","");S.refresh(true).then(render)};
-  Promise.all([j("data/poster-config.json"),early]).then(function(a){cfg.poster=a[0]||{};cfg.tpl=a[1];S.start(render)});
+  S.start(render);  /* Rate requests start without waiting for template/config downloads. */
+  Promise.all([j("data/poster-config.json"),early]).then(function(a){cfg.poster=a[0]||{};cfg.tpl=a[1];cfg.ready=true;render()});
 });
 })();

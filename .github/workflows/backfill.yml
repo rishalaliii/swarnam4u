@@ -1,9 +1,26 @@
 name: Backfill history
 on:
+  pull_request:
+    paths:
+      - "scripts/backfill_goodreturns.py"
+      - ".github/workflows/backfill.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/backfill_goodreturns.py"
+      - ".github/workflows/backfill.yml"
   workflow_dispatch:
     inputs:
       start: { description: "Start date YYYY-MM-DD", required: true, default: "2021-10-21" }
       end:   { description: "End date YYYY-MM-DD",   required: true, default: "2026-10-21" }
+      mode:
+        description: "Backfill missing history or check source without writing"
+        type: choice
+        options: [backfill, check]
+        default: backfill
+      max_days:
+        description: "Missing days per batch (rerun the same range to resume; 0 = all)"
+        default: "250"
 permissions:
   contents: write
 concurrency:
@@ -12,18 +29,29 @@ concurrency:
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install requests
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-rates.txt
+      - run: python -m pip install -r requirements-rates.txt
       - name: Backfill requested date range
         env:
-          START_DATE: ${{ inputs.start }}
-          END_DATE: ${{ inputs.end }}
-        run: python scripts/backfill_goodreturns.py "$START_DATE" "$END_DATE"
-      - if: always()
+          START_DATE: ${{ inputs.start || '2021-10-21' }}
+          END_DATE: ${{ inputs.end || '2021-10-22' }}
+          MODE: ${{ github.event_name != 'workflow_dispatch' && 'check' || inputs.mode }}
+          MAX_DAYS: ${{ inputs.max_days || '2' }}
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" == "check" ]]; then
+            python scripts/backfill_goodreturns.py "$START_DATE" "$END_DATE" --check --max-days 2
+          else
+            python scripts/backfill_goodreturns.py "$START_DATE" "$END_DATE" --max-days "$MAX_DAYS"
+          fi
+      - if: always() && github.event_name == 'workflow_dispatch' && inputs.mode == 'backfill'
         run: |
           git config user.name "rates-bot"
           git config user.email "bot@users.noreply.github.com"

@@ -37,7 +37,8 @@
     "#c98f22"
    ],
    "pillText": "#3a1f12",
-   "note": "#f6dfa6"
+   "note": "#f6dfa6",
+   "preview": "assets/posters/design-01.preview.webp"
   },
   {
    "image": "assets/posters/design-02.png",
@@ -65,7 +66,8 @@
     "#560a1e"
    ],
    "pillText": "#fff1b8",
-   "note": "#6e0b25"
+   "note": "#6e0b25",
+   "preview": "assets/posters/design-02.preview.webp"
   },
   {
    "image": "assets/posters/design-03.png",
@@ -93,7 +95,8 @@
     "#c98f22"
    ],
    "pillText": "#3a1f12",
-   "note": "#f6dfa6"
+   "note": "#f6dfa6",
+   "preview": "assets/posters/design-03.preview.webp"
   },
   {
    "image": "assets/posters/design-04.png",
@@ -121,7 +124,8 @@
     "#c98f22"
    ],
    "pillText": "#3a1f12",
-   "note": "#f6dfa6"
+   "note": "#f6dfa6",
+   "preview": "assets/posters/design-04.preview.webp"
   },
   {
    "image": "assets/posters/design-05.png",
@@ -149,7 +153,8 @@
     "#560a1e"
    ],
    "pillText": "#fff1b8",
-   "note": "#6e0b25"
+   "note": "#6e0b25",
+   "preview": "assets/posters/design-05.preview.webp"
   },
   {
    "image": "assets/posters/design-06.png",
@@ -177,7 +182,8 @@
     "#c98f22"
    ],
    "pillText": "#3a1f12",
-   "note": "#f6dfa6"
+   "note": "#f6dfa6",
+   "preview": "assets/posters/design-06.preview.webp"
   },
   {
    "image": "assets/posters/design-07.png",
@@ -205,7 +211,8 @@
     "#c98f22"
    ],
    "pillText": "#3a1f12",
-   "note": "#f6dfa6"
+   "note": "#f6dfa6",
+   "preview": "assets/posters/design-07.preview.webp"
   },
   {
    "image": "assets/posters/design-08.png",
@@ -233,7 +240,8 @@
     "#c98f22"
    ],
    "pillText": "#3a1f12",
-   "note": "#f6dfa6"
+   "note": "#f6dfa6",
+   "preview": "assets/posters/design-08.preview.webp"
   },
   {
    "image": "assets/posters/design-09.png",
@@ -261,7 +269,8 @@
     "#c98f22"
    ],
    "pillText": "#3a1f12",
-   "note": "#f6dfa6"
+   "note": "#f6dfa6",
+   "preview": "assets/posters/design-09.preview.webp"
   },
   {
    "image": "assets/posters/design-10.png",
@@ -289,7 +298,8 @@
     "#c98f22"
    ],
    "pillText": "#3a1f12",
-   "note": "#f6dfa6"
+   "note": "#f6dfa6",
+   "preview": "assets/posters/design-10.preview.webp"
   }
  ]
 }

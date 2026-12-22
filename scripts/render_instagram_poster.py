@@ -16,7 +16,7 @@ async def main() -> None:
         page = await browser.new_page(viewport={"width": 1200, "height": 1800}, device_scale_factor=1)
         errors: list[str] = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        await page.goto("http://127.0.0.1:8765/instagram-poster.html", wait_until="networkidle", timeout=90000)
+        await page.goto("http://127.0.0.1:8765/instagram-poster.html", wait_until="domcontentloaded", timeout=90000)
         await page.wait_for_function(
             """() => { const c=document.querySelector('#poster'); const s=document.querySelector('#pStatus'); return c && !c.hidden && c.width>0 && s && /Poster updated automatically/.test(s.textContent); }""",
             timeout=90000,
@@ -24,6 +24,10 @@ async def main() -> None:
         status = await page.locator("#pStatus").inner_text()
         if "older than 24 hours" in status or "LAST UPDATED" in status:
             raise RuntimeError("Poster rates are stale; refusing to create a production Instagram poster.")
+        # The initial preview is lightweight; production exports use original artwork.
+        await page.locator("#bGen").click()
+        await page.wait_for_function("document.querySelector('#poster').dataset.quality === 'full'", timeout=90000)
+        status = await page.locator("#pStatus").inner_text()
         canvas = page.locator("#poster")
         size = await canvas.evaluate("(c) => ({w:c.width,h:c.height})")
         if size["w"] < 900 or size["h"] < 1300:

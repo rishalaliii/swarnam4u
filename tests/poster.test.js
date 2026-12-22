@@ -18,6 +18,14 @@ assert.strictEqual(C.waLink("98952 32441","Hello world"),"https://wa.me/91989523
 assert(C.build(Object.assign({},data,{updated:"2026-10-01T10:00:00+05:30"}),{}).stale);
 const T=JSON.parse(fs.readFileSync(__dirname+"/../data/poster-templates.json","utf8"));
 assert.strictEqual(T.templates.length,10);T.templates.forEach(t=>assert(fs.existsSync(__dirname+"/../"+t.image),t.image));
+for(const name of ["poster-templates.json","instagram-poster-templates.json"]){
+  const templates=JSON.parse(fs.readFileSync(__dirname+"/../data/"+name,"utf8"));
+  templates.templates.forEach(t=>{
+    assert(t.preview&&t.preview.endsWith(".preview.webp"),"lightweight preview required");
+    assert(fs.existsSync(__dirname+"/../"+t.preview),t.preview);
+    assert(fs.existsSync(__dirname+"/../"+t.image),t.image);
+  });
+}
 const pick=d=>C.pickIndex(new Date(d+"T12:00:00+05:30"),T.anchorDate,10)+1;
 assert.deepStrictEqual(["2026-10-21","2026-10-22","2026-10-30","2026-10-31","2026-11-01"].map(pick),[1,2,10,1,2]);
 assert.strictEqual(pick("2026-10-20"),10);                                              // before anchor still wraps correctly
