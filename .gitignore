@@ -4,3 +4,11 @@ oauth-client*.json
 youtube-refresh-token.txt
 .youtube-token*
 token.json
+
+# Generated files and local dependencies
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+output/
+

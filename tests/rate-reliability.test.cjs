@@ -42,6 +42,25 @@ test('a second refresh rechecks backup prices instead of reusing an earlier live
   assert.ok(requests>before);
   assert.equal(S.data.gold['22K · 916'].today,13565);
 });
+test('generic gold pages are skipped when a board mirror succeeds',async()=>{
+  const requests=[];
+  const {S}=harness(url=>{
+    requests.push(url);
+    return url.includes('livegoldkerala.com')?Promise.resolve(response(liveGold(13515))):Promise.reject(Error('offline'));
+  });
+  await S.refresh(true);
+  assert.equal(S.data.gold['22K · 916'].today,13515);
+  assert.ok(!requests.some(url=>url.includes('gold-rates')||url.includes('gold-rate-kerala')));
+});
+test('generic gold backups remain available if both board mirrors fail',async()=>{
+  const date=now.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const {S}=harness(url=>url.includes('goodreturns')&&url.includes('gold-rates')
+    ?Promise.resolve(response(`Updated On - ${date}. 22 Karat Gold ₹ 13515 `+pad))
+    :Promise.reject(Error('offline')));
+  await S.refresh(true);
+  assert.equal(S.data.gold['22K · 916'].today,13515);
+  assert.match(S.data.gold['22K · 916'].source,/Goodreturns/);
+});
 test('failed refresh does not promote old calculated prices into a new live check',async()=>{
   let online=true;
   const {S}=harness(url=>online&&url.includes('livegoldkerala.com')?Promise.resolve(response(liveGold(13515))):Promise.reject(Error('offline')));

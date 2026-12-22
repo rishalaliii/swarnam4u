@@ -230,8 +230,13 @@ S.live=function(ready){
     var wait=m==="gold"?Promise.race([primary,new Promise(function(resolve){setTimeout(resolve,800)})]):primary;
     return Promise.all([wait,ready]).then(function(){
       if(fresh(m))return 0;
-      return Promise.all(BACKUP[m].map(function(b){var validator=/livegoldkerala\.com/i.test(b[1])?okLiveGold:okPage;return viaRoutes(b[1],validator).then(function(t){return fresh(m)?0:publishLive(apply(t,m,b[0]+" (live)"))},function(){return 0})}))
-        .then(function(rs){return rs.reduce(function(x,y){return x+y},0)})
+      function request(pages){
+        return Promise.all(pages.map(function(b){var validator=/livegoldkerala\.com/i.test(b[1])?okLiveGold:okPage;return viaRoutes(b[1],validator).then(function(t){return fresh(m)?0:publishLive(apply(t,m,b[0]+" (live)"))},function(){return 0})}))
+          .then(function(rs){return rs.reduce(function(x,y){return x+y},0)})
+      }
+      /* Board mirrors start early; generic gold pages are needed only if both fail. */
+      if(m==="gold")return request(BACKUP[m].slice(0,2)).then(function(n){return fresh(m)?n:request(BACKUP[m].slice(2)).then(function(extra){return n+extra})});
+      return request(BACKUP[m]);
     }).catch(function(){return 0});
   });
   return Promise.all([api,main].concat(backs)).then(function(a){
@@ -250,7 +255,7 @@ S.load=function(){
   return timeout(6000,fetch(DATA_URL+"?t="+Date.now(),{cache:"no-store"})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}))
     .then(function(t){S.error=false;if(t===raw)return false;
-      var nd=JSON.parse(t),live=S.data&&S.data.live;raw=t;
+      var nd=JSON.parse(t);raw=t;
       ["gold","silver","platinum"].forEach(function(g){var old=(S.data&&S.data[g])||{};nd[g]=nd[g]||{};
         Object.keys(old).forEach(function(k){var n=nd[g][k];if(!n||(n.date||"")<(old[k].date||""))nd[g][k]=old[k]})});   /* keep newer saved/live values over an older or empty file */
       if(S.data&&S.data.updated&&(!nd.updated||new Date(nd.updated)<new Date(S.data.updated)))nd.updated=S.data.updated;

@@ -32,7 +32,7 @@ Run `node --test tests/rate-loading.test.cjs tests/rate-reliability.test.cjs tes
 1. Confirm the separate host serving `https://swarnam4u.onrender.com` deploys the `main` branch and publishes the site files from the repository root.
 2. Repo > Settings > Actions > General > Workflow permissions: **Read and write**.
 3. Run `python scripts/fetch_rates.py --check` locally (or Actions > "Update rates" > Run workflow) and compare the
-   printed values with akgsma.com. Adjust `PATTERNS` in the script if they differ.
+   printed values with akgsma.com. Check `parse_akgsma` and `parse_livegold` if the source layout changes.
 4. Confirm akgsma.com permits automated access. The fetcher checks `robots.txt` before requesting the primary AKGSMA page and uses fallback sources when needed.
 
 ## YouTube Shorts automation for `@SWARANAM4U`
@@ -48,6 +48,7 @@ The scheduled `Build Swarnam4U Shorts` workflow creates English and Malayalam 9:
 - From the repository folder on Windows, run `py -m pip install -r requirements-youtube-auth.txt`, then `py scripts/authorize_youtube.py "$env:USERPROFILE\Downloads\client_secret_....json"` (replace the filename with the one you downloaded). Approve access in the browser. The helper stores the refresh token outside the repository in your user profile and does not upload videos.
 - In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**. Add `YOUTUBE_CLIENT_SECRET_JSON` with the complete downloaded JSON file contents and `YOUTUBE_REFRESH_TOKEN` with the contents of the locally saved token file. Never paste either credential into chat or commit it.
 - Run Actions > **Verify YouTube connection**. That workflow checks the OAuth account, expected handle and upload-history access without uploading anything. The uploader also re-checks the handle before each upload and refuses a mismatch.
+  This is the canonical connection diagnostic; the duplicate inline OAuth-only workflow was removed.
 - For unattended automation, do not leave an external OAuth consent screen in **Testing**: Google states those refresh tokens expire after 7 days. Move the consent screen to **Production** and complete any verification Google requires for the requested YouTube scopes before relying on long-running scheduling. See [Google's refresh-token expiry guidance](https://developers.google.com/identity/protocols/oauth2/).
 - A scheduled/manual slot is serialized against the same slot to prevent overlapping uploads. Upload metadata is validated rather than silently truncating a title, and YouTube requests use bounded retries.
 
