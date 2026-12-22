@@ -1,7 +1,7 @@
 /* Swarnam4U shared helpers: rate loading, formatting, metal picker, status stamp. */
 (function(){
 "use strict";
-var DATA_URL="data/rates.json", REFRESH_MS=60*1000, LIVE_MS=2*60*1000, STALE_H=24;
+var DATA_URL="data/rates.json", REFRESH_MS=60*1000, LIVE_MS=60*1000, STALE_H=24;
 var META={
   gold:{name:"Gold",sym:"Au",feat:"22K · 916"},
   silver:{name:"Silver",sym:"Ag",feat:"Silver · 925"},
@@ -198,6 +198,14 @@ function derive(){
     var e={today:v,yesterday:y,date:today,source:base};d.gold[x[0]]=e;S.ov["gold|"+x[0]]=e;n++;
   });return n;
 }
+/* Publish verified quotes immediately; slower metals must not hold up gold. */
+function publishLive(n){
+  if(!n)return 0;
+  derive();
+  S.liveAt=new Date().toISOString();S.data.live=S.liveAt;S.data.updated=S.liveAt;
+  S.liveFail=false;save();S.renderStamp();S.subs.forEach(function(f){f()});
+  return n;
+}
 /* returns number of rates applied. AKGSMA for everything; if it lacks silver/platinum (or is down) those metals try their own backup page, all in parallel. */
 S.live=function(ready){
   ready=ready||Promise.resolve();
@@ -211,15 +219,18 @@ S.live=function(ready){
         var old=S.data[g[0]][k],y=!old?null:(old.date===today?old.yesterday:old.today);
         var e={today:v,yesterday:y,date:today,source:(j.source||"AKGSMA Kerala")+(/\*$/.test(k)?"":"")+" (live)"};
         if(j.calc&&j.calc.indexOf(k)>=0)e.source=(j.source||"AKGSMA Kerala")+" (calculated from 22K) (live)";
-        S.data[g[0]][k]=e;S.ov[g[0]+"|"+k]=e;n++})});return n})}).catch(function(){return 0});
-  var main=viaRoutes(AK,okAK).then(function(t){return ready.then(function(){ensure();return apply(t,null,"AKGSMA Kerala (live)")})}).catch(function(){return 0});
+        S.data[g[0]][k]=e;S.ov[g[0]+"|"+k]=e;n++})});return publishLive(n)})}).catch(function(){return 0});
+  var main=viaRoutes(AK,okAK).then(function(t){return ready.then(function(){ensure();return publishLive(apply(t,null,"AKGSMA Kerala (live)"))})}).catch(function(){return 0});
   pruneBackup();
   var backs=Object.keys(BACKUP).map(function(m){
     /* backup pages are requested ONLY if AKGSMA did not already give this metal live today (saves ~30 requests per refresh) */
-    return Promise.all([main,ready,api]).then(function(){
+    var primary=Promise.all([main,api]);
+    /* Give gold backups a head start when the primary relays are slow. */
+    var wait=m==="gold"?Promise.race([primary,new Promise(function(resolve){setTimeout(resolve,800)})]):primary;
+    return Promise.all([wait,ready]).then(function(){
       if(fresh(m))return 0;
-      return Promise.all(BACKUP[m].map(function(b){var validator=/livegoldkerala\.com/i.test(b[1])?okLiveGold:okPage;return viaRoutes(b[1],validator).then(function(t){return {t:t,n:b[0]}},function(){return null})}))
-        .then(function(rs){var tot=0;for(var i=0;i<rs.length;i++){if(rs[i]&&!fresh(m))tot+=apply(rs[i].t,m,rs[i].n+" (live)")}return tot})
+      return Promise.all(BACKUP[m].map(function(b){var validator=/livegoldkerala\.com/i.test(b[1])?okLiveGold:okPage;return viaRoutes(b[1],validator).then(function(t){return fresh(m)?0:publishLive(apply(t,m,b[0]+" (live)"))},function(){return 0})}))
+        .then(function(rs){return rs.reduce(function(x,y){return x+y},0)})
     }).catch(function(){return 0});
   });
   return Promise.all([api,main].concat(backs)).then(function(a){
@@ -255,7 +266,7 @@ S.refresh=function(force){
   if(S.busy||(S.lastLive&&Date.now()-S.lastLive<gap))return Promise.resolve();
   S.busy=true;S.renderStamp();
   var fileP=S.load();                                       /* file and live run in parallel */
-  var liveP=S.live(fileP).then(function(n){if(n){save();S.subs.forEach(function(f){f()})}return n});
+  var liveP=S.live().then(function(n){if(n){save();S.subs.forEach(function(f){f()})}return n});
   return Promise.all([fileP,liveP]).then(function(){S.lastLive=Date.now();S.busy=false;S.renderStamp();S.renderDiag()},function(){S.liveFail=true;S.lastLive=Date.now();S.busy=false;S.renderStamp();S.renderDiag();return 0});
 };
 /* switching metal: show it instantly from memory, and quietly re-check in the background */

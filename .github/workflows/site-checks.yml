@@ -8,6 +8,7 @@ on:
       - "*.html"
       - "data/*.json"
       - "tests/poster.test.js"
+      - "tests/rate-loading.test.cjs"
       - ".github/workflows/site-checks.yml"
   push:
     branches: [main]
@@ -17,6 +18,7 @@ on:
       - "*.html"
       - "data/*.json"
       - "tests/poster.test.js"
+      - "tests/rate-loading.test.cjs"
       - ".github/workflows/site-checks.yml"
   workflow_dispatch:
 
@@ -41,6 +43,8 @@ jobs:
           node --check assets/poster-core.js
           node --check assets/poster.js
           node --input-type=module --check < worker/rates-worker.js
+      - name: Test progressive live rate loading
+        run: node tests/rate-loading.test.cjs
       - name: Run poster logic regression tests
         run: node tests/poster.test.js
       - name: Validate repository JSON files
