@@ -84,8 +84,6 @@ def validate(d):
     return d
 
 
-# label -> (group, regex, range): platinum (and only what the board lacks) from fallback pages; amber-tagged, never AKGSMA
-PATTERNS = {}
 # Fallback pages for what the board does not publish (platinum) or when every board source is down (silver). Each stored value records its source.
 FALLBACKS = [
     ("Goodreturns Kerala", "https://www.goodreturns.in/platinum-rate-in-kerala.html", {
@@ -119,14 +117,6 @@ def allowed_by_robots():
     rp = urllib.robotparser.RobotFileParser()
     rp.parse(r.text.splitlines())
     return rp.can_fetch(UA, URL + "/")
-
-
-def find_exact(text, rx, lo, hi):
-    m = re.search(rx, text, re.I)
-    if not m:
-        return None
-    v = float(m.group(1).replace(",", ""))
-    return v if lo <= v <= hi else None
 
 
 def page_has_current_date(text: str, today: str) -> bool:
