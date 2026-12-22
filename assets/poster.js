@@ -44,8 +44,8 @@ function draw(c,W,H,img,t,L,p,now){
   c.fillStyle=t.note;c.textAlign="center";c.font="600 "+21*u+"px "+SANS;
   sp(c,(p.stale?"LAST UPDATED ":"RATES UPDATED ")+C.dateLabel(p.updated)+", "+C.timeLabel(p.updated),W/2,H*L.noteY,3*u,"center")}
 function status(t,k){var e=$("pStatus");e.textContent=t;e.dataset.k=k||""}
-function loadImg(src){return cache[src]||(cache[src]=new Promise(function(res,rej){var tries=0;
-  function go(){var i=new Image(),t=setTimeout(function(){i.onload=i.onerror=null;fail()},8000);
+function loadImg(src){return cache[src]||(cache[src]=new Promise(function(res,rej){var tries=0,wait=/\.preview\.webp$/.test(src)?8000:25000;
+  function go(){var i=new Image(),t=setTimeout(function(){i.onload=i.onerror=null;fail()},wait);
     i.onload=function(){clearTimeout(t);res(i)};i.onerror=function(){clearTimeout(t);fail()};i.decoding="async";i.fetchPriority="high";i.src=src+(tries?"?r="+tries:"")}
   function fail(){if(++tries<2)setTimeout(go,600);else{delete cache[src];rej(new Error("Could not load the poster image. Check your connection and tap Preview / Regenerate Poster."))}}
   go()}))}
@@ -62,6 +62,7 @@ function render(full){
   if(!cfg.tpl){status("Poster designs could not be loaded. Check data/poster-templates.json.","err");return Promise.resolve(false)}
   var now=p.updated;tpl=cfg.tpl.templates[todayIndex(new Date())];
   var imagePath=fullQuality?tpl.image:(tpl.preview||tpl.image);
+  if(fullQuality&&cv.dataset.quality!=="full")status("Preparing full-resolution poster…","");
   var job=Promise.all([fullQuality?fontReady:Promise.resolve(),loadImg(imagePath)]).then(function(a){
     if(version!==renderVersion)return pendingRender;
     var img=a[1];cv.hidden=false;if(cv.width!==img.naturalWidth)cv.width=img.naturalWidth;if(cv.height!==img.naturalHeight)cv.height=img.naturalHeight;
