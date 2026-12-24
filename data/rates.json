@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T00:47:09+05:30",
+ "updated": "2026-12-25T04:58:41+05:30",
  "source": "AKGSMA Kerala",
  "source_url": "https://akgsma.com",
  "currency": "INR",
@@ -10,28 +10,28 @@
    "yesterday": 11560,
    "yesterday_date": "2026-12-23",
    "date": "2026-12-24",
-   "source": "LiveGold Kerala (AKGSMA board rate)"
+   "source": "AKGSMA Kerala"
   },
   "18K · 750": {
    "today": 9525,
    "yesterday": 9460,
    "yesterday_date": "2026-12-23",
    "date": "2026-12-24",
-   "source": "LiveGold Kerala (AKGSMA board rate)"
+   "source": "AKGSMA Kerala"
   },
   "24K · 999": {
    "today": 12698,
    "yesterday": 12611,
    "yesterday_date": "2026-12-23",
    "date": "2026-12-24",
-   "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 22K)"
+   "source": "AKGSMA Kerala (calculated from 22K)"
   },
   "14K · 585": {
    "today": 7434,
    "yesterday": 7383,
    "yesterday_date": "2026-12-23",
    "date": "2026-12-24",
-   "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 22K)"
+   "source": "AKGSMA Kerala (calculated from 22K)"
   }
  },
  "silver": {
@@ -40,21 +40,21 @@
    "yesterday": 160.0,
    "yesterday_date": "2026-12-23",
    "date": "2026-12-24",
-   "source": "LiveGold Kerala (AKGSMA board rate)"
+   "source": "AKGSMA Kerala"
   },
   "Silver · 925": {
    "today": 148.0,
    "yesterday": 148.0,
    "yesterday_date": "2026-12-23",
    "date": "2026-12-24",
-   "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 999)"
+   "source": "AKGSMA Kerala (calculated from 999)"
   },
   "Silver · 800": {
    "today": 128.0,
    "yesterday": 128.0,
    "yesterday_date": "2026-12-23",
    "date": "2026-12-24",
-   "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 999)"
+   "source": "AKGSMA Kerala (calculated from 999)"
   }
  },
  "platinum": {
@@ -2037,6 +2037,6 @@
   "gold_24k_per_gram": 10864.55,
   "usd_per_oz": 3636.98999,
   "usd_inr": 92.913407,
-  "updated_at": "2026-12-25T00:47:09+05:30"
+  "updated_at": "2026-12-25T04:58:41+05:30"
  }
 }
