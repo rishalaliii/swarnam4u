@@ -1,36 +1,36 @@
 {
- "updated": "2027-01-02T05:22:45+05:30",
+ "updated": "2027-01-02T16:21:32+05:30",
  "source": "AKGSMA Kerala",
  "source_url": "https://akgsma.com",
  "currency": "INR",
  "unit": "gram",
  "gold": {
   "22K · 916": {
-   "today": 11535,
-   "yesterday": 11550,
-   "yesterday_date": "2026-12-31",
-   "date": "2027-01-01",
+   "today": 11590,
+   "yesterday": 11535,
+   "yesterday_date": "2027-01-01",
+   "date": "2027-01-02",
    "source": "LiveGold Kerala (AKGSMA board rate)"
   },
   "18K · 750": {
-   "today": 9438,
-   "yesterday": 9450,
-   "yesterday_date": "2026-12-31",
-   "date": "2027-01-01",
+   "today": 9483,
+   "yesterday": 9438,
+   "yesterday_date": "2027-01-01",
+   "date": "2027-01-02",
    "source": "LiveGold Kerala (AKGSMA board rate)"
   },
   "24K · 999": {
-   "today": 12584,
-   "yesterday": 12600,
-   "yesterday_date": "2026-12-31",
-   "date": "2027-01-01",
+   "today": 12644,
+   "yesterday": 12584,
+   "yesterday_date": "2027-01-01",
+   "date": "2027-01-02",
    "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 22K)"
   },
   "14K · 585": {
-   "today": 7367,
-   "yesterday": 7376,
-   "yesterday_date": "2026-12-31",
-   "date": "2027-01-01",
+   "today": 7402,
+   "yesterday": 7367,
+   "yesterday_date": "2027-01-01",
+   "date": "2027-01-02",
    "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 22K)"
   }
  },
@@ -38,22 +38,22 @@
   "Silver · 999": {
    "today": 160.0,
    "yesterday": 160.0,
-   "yesterday_date": "2026-12-31",
-   "date": "2027-01-01",
+   "yesterday_date": "2027-01-01",
+   "date": "2027-01-02",
    "source": "LiveGold Kerala (AKGSMA board rate)"
   },
   "Silver · 925": {
    "today": 148.0,
    "yesterday": 148.0,
-   "yesterday_date": "2026-12-31",
-   "date": "2027-01-01",
+   "yesterday_date": "2027-01-01",
+   "date": "2027-01-02",
    "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 999)"
   },
   "Silver · 800": {
    "today": 128.0,
    "yesterday": 128.0,
-   "yesterday_date": "2026-12-31",
-   "date": "2027-01-01",
+   "yesterday_date": "2027-01-01",
+   "date": "2027-01-02",
    "source": "LiveGold Kerala (AKGSMA board rate) (calculated from 999)"
   }
  },
@@ -403,7 +403,7 @@
    },
    {
     "date": "2027-01-02",
-    "rate": 11534.0
+    "rate": 11590
    }
   ],
   "silver": [
@@ -693,6 +693,10 @@
    },
    {
     "date": "2027-01-01",
+    "rate": 148.0
+   },
+   {
+    "date": "2027-01-02",
     "rate": 148.0
    }
   ],
@@ -1332,7 +1336,7 @@
     },
     {
      "date": "2027-01-02",
-     "rate": 11534.0
+     "rate": 11590
     }
    ]
   },
@@ -1672,7 +1676,7 @@
     },
     {
      "date": "2027-01-02",
-     "rate": 12583.0
+     "rate": 12644
     }
    ]
   },
@@ -1968,6 +1972,10 @@
     },
     {
      "date": "2027-01-01",
+     "rate": 160.0
+    },
+    {
+     "date": "2027-01-02",
      "rate": 160.0
     }
    ]
@@ -2265,6 +2273,10 @@
     {
      "date": "2027-01-01",
      "rate": 148.0
+    },
+    {
+     "date": "2027-01-02",
+     "rate": 148.0
     }
    ]
   }
@@ -2273,6 +2285,6 @@
   "gold_24k_per_gram": 10774.45,
   "usd_per_oz": 3577.629883,
   "usd_inr": 93.671708,
-  "updated_at": "2027-01-02T09:14:41+05:30"
+  "updated_at": "2027-01-02T16:21:32+05:30"
  }
 }
